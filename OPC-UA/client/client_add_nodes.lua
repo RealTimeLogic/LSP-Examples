@@ -1,108 +1,42 @@
 local ua = require("opcua.api")
 
-local ObjectsFolder = "i=85"
-local Organizes = "i=35"
-local FolderType = "i=61"
-local BaseDataVariableType = "i=63"
-local UInt32 = "i=24"
-
-local config = {
-  bufSize = 65536,
-  applicationName = 'RealTimeLogic example',
-  applicationUri = "urn:opcua-lua:example",
-  productUri = "urn:opcua-lua:example",
+-- Use a full-profile example server on this computer.
+local client = ua.newClient({
+  cosocketMode = false,
   securePolicies = {
-    { -- #1
-      securityPolicyUri = ua.SecurityPolicy.None
-    }
-  },
-}
-
-local client = ua.newClient(config)
-
-local resp, err
-
--- Connecting to OPCUA server
-trace("connecting to server")
-local endpointUrl = "opc.tcp://localhost:4841"
-err = client:connect(endpointUrl)
-if err ~= nil then
-  return
-end
-
--- Open secure channel with timeout 120 seconds
-resp, err = client:openSecureChannel(120000, ua.SecurityPolicy.None, ua.MessageSecurityMode.None)
-if err ~= nil then
-  return
-end
-
-resp, err = client:createSession("test_session", 3600000)
-if err ~= nil then
-  trace("Creating session failed: "..err)
-  return
-end
-
-resp, err = client:activateSession()
-if err ~= nil then
-  return
-end
-
-local folderId = "i=1000"
-
--- Insert a folder into the address space
-local folderParams = { -- #1
-  ParentNodeId = ObjectsFolder,
-  ReferenceTypeId = Organizes,
-  RequestedNewNodeId = folderId,
-  BrowseName = {Name="TestFolder", ns=0},
-  NodeClass = ua.NodeClass.Object,
-  TypeDefinition = FolderType,
-  NodeAttributes = {
-    TypeId = "i=354",
-    Body = {
-      SpecifiedAttributes = ua.ObjectAttributesMask,
-      DisplayName = {Text="DisplayName"},
-      Description = {Text="Description"},
-      WriteMask = 0,
-      UserWriteMask = 0,
-      EventNotifier = 0,
-    }
+    {securityPolicyUri = ua.SecurityPolicy.None}
   }
-}
-local request = {
-  NodesToAdd = {folderParams}
-}
-resp, err = client:addNodes(request)
-for i,res in ipairs(resp.Results) do
-  if res.StatusCode ~= 0 then
-    trace(string.format("Adding folder node failed: 0x%X", res.StatusCode))
-  else
-    trace(string.format("Added new folder node with Id: '%s'", res.AddedNodeId))
-  end
-end
+})
+local err = client:connect("opc.tcp://localhost:4841")
+assert(err == nil, tostring(err))
+local response
+response, err = client:openSecureChannel(120000, ua.SecurityPolicy.None, ua.MessageSecurityMode.None)
+assert(response, tostring(err))
+response, err = client:createSession("add-nodes-example", 120000)
+assert(response, tostring(err))
+response, err = client:activateSession()
+assert(response, tostring(err))
 
-local variableId = "i=1000000"
+-- Add a folder under Objects and keep the NodeId assigned by the server.
+local folder = ua.newFolderParams("i=85", "TestFolder")
+response, err = client:addNodes({NodesToAdd = {folder}})
+assert(response, tostring(err))
+local result = response.Results[1]
+assert(result.StatusCode == ua.StatusCode.Good, tostring(result.StatusCode))
+local folderId = result.AddedNodeId
 
-local dataValue = {
+-- Put a variable inside the new folder. Check the service and item results.
+local value = {
   Type = ua.VariantType.UInt32,
   Value = 30000,
   StatusCode = ua.StatusCode.Good
 }
+local variable = ua.newVariableParams(folderId, "Counter", value)
+response, err = client:addNodes({NodesToAdd = {variable}})
+assert(response, tostring(err))
+result = response.Results[1]
+assert(result.StatusCode == ua.StatusCode.Good, tostring(result.StatusCode))
+trace("Added Counter with NodeId " .. result.AddedNodeId)
 
-local newVariable = ua.newVariableParams(ObjectsFolder, "UInt32", dataValue, variableId)
-
-local request = {
-  NodesToAdd = {newVariable}
-}
-
-resp, err = client:addNodes(request)
-for i,res in ipairs(resp.results) do
-  if res.statusCode ~= 0 then
-    trace(string.format("Adding variable node failed: 0x%X", res.statusCode))
-  else
-    trace(string.format("Added new variable with NodeId: '%s'", res.addedNodeId))
-  end
-end
-
-
+client:closeSession()
 client:disconnect()

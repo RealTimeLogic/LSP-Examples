@@ -1,0 +1,27 @@
+local ua = require("opcua.api")
+
+-- Advertise localhost for the client running on this machine.
+local server = ua.newServer({
+  endpointUrl = "opc.tcp://localhost:4850",
+  securePolicies = {
+    {securityPolicyUri = ua.SecurityPolicy.None}
+  },
+  events = {enabled = false}
+})
+server:initialize()
+
+-- Give the measurement a stable NodeId that the client can read.
+local editor = server.model:edit()
+local folder = editor:objectsFolder():addFolder("Tutorial")
+folder:addVariable("Temperature", {
+  Type = ua.VariantType.Double,
+  Value = 21.5
+}, nil, "ns=1;i=6001")
+editor:save()
+
+server:run()
+trace("Temperature available at opc.tcp://localhost:4850")
+
+function onunload()
+  server:shutdown()
+end

@@ -205,14 +205,26 @@ local m, err = eml(rawEmlText)
 
 On success, the returned table may include:
 
+- `m.subject`
+  A string with the decoded UTF-8 subject, or an empty string when absent.
 - `m.htmlbody`
-  The decoded HTML body, if present.
+  The decoded UTF-8 HTML string, or nil when absent.
 - `m.txtbody`
-  The decoded plain text body, if present.
+  The decoded UTF-8 plain text string, or nil when absent.
 - `m.htmlimg`
-  A table with inline image data extracted from MIME parts with `Content-ID`.
+  An array of base64-decoded inline parts with `Content-ID`, or nil when none
+  exist. Each entry contains string fields `id`, `content` (MIME type), and
+  `source` (decoded bytes).
 - `m.charset`
-  The detected charset from the MIME headers or HTML meta tag.
+  The string `UTF-8`, for use when sending the decoded text.
+
+Use UTF-8 or US-ASCII for text bodies and encoded subjects. The parser returns
+`nil, error` (an error string) for unsupported charsets, invalid UTF-8, or invalid
+MIME structure. Re-save older templates as UTF-8 before importing them. Ordinary
+EML attachments are excluded from body selection and inline parts.
+
+Keep the five modules in `eml/.lua/eml/` identical to FuguHub's
+`plugins/large-file-mailer/.lua/eml/` when maintaining the parser.
 
 This return value is shaped so it can be extended and then sent through `socket.mail()`.
 

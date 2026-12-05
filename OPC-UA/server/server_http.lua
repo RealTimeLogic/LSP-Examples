@@ -23,21 +23,11 @@ local config = {
   }
 }
 
+-- Mount the handler at the path advertised in the endpoint URLs above.
+config.httpDirName = "opcua"
 local server = ua.newServer(config)
 server:initialize()
 server:run()
 
-local onRequest = server:createHttpDirectory()
-
---[[
-The onRequest function should be called from an LSP page when an HTTP request is received.
-The function is called with two arguments, the request and the response.
-
-<?lsp
-
-   server:onRequest(request, response)
-
-?>
-]]
-
+-- Shut down the listener and remove the directory before the example exits.
 server:shutdown()

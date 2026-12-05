@@ -9,14 +9,32 @@ The examples are organized by topic:
 | `client/` | OPC UA client connection, session, browse, read, write, authentication, and security-policy examples. |
 | `server/` | OPC UA server, address-space, authentication, XML model, data-source, and method examples. |
 | `pubsub/` | MQTT PubSub examples. |
+| `model/` | Encode and decode typed values using the namespace model. |
 | `tutorial/` | Step-by-step learning examples that run locally with Mako Server and do not require hardware. |
 
 Standalone helper files:
 
 | File | Purpose |
 | --- | --- |
+| `check_profile.lua` | Report the installed OPC UA profile and check that the compiled model matches the Lua services. |
 | `node_id.lua` | NodeId string and table conversion examples. |
 | `create_certificate_basic128rsa15.lua` | Certificate generation example. |
+
+## Read a temperature on either profile
+
+From this directory, start the server with a minimal or full Mako build on a trusted development network. The client uses localhost, and the example allows anonymous access.
+
+```sh
+mako -l::tutorial/temperature_server
+```
+
+In a second terminal in the same directory, run the client. It reads the Temperature variable and checks that its value is 21.5.
+
+```sh
+mako tutorial/06_client_read.lua
+```
+
+Stop the server with Ctrl+C before starting the learning server below. The complete learning sequence uses the full profile.
 
 ## Learning Examples
 
