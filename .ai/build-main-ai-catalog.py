@@ -183,7 +183,8 @@ def main() -> int:
             print(f"Would write: {OUTPUT_FILE_NAME}")
             return 0
 
-        output_path.write_text(output_text, encoding="utf-8")
+        with output_path.open("w", encoding="utf-8", newline="\n") as output:
+            output.write(output_text)
         print(f"Wrote {OUTPUT_FILE_NAME} with {catalog['catalog_count']} catalog {entry_label(catalog['catalog_count'])}")
         return 0
     except CatalogError as exc:

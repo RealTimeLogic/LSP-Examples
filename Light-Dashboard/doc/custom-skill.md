@@ -17,10 +17,7 @@ The `custom/` variant is the primary target for new work. It uses:
 - native JavaScript only for custom application code.
 
 Light Dashboard is appropriate for real-time device interfaces on platforms
-ranging from RTOS targets to Embedded Linux. When a project instead requires
-SQLite-backed content, browser-based administration, themes, or plugins,
-consider [FuguHub](https://github.com/RealTimeLogic/FuguHub) as the more advanced
-Mako Server CMS alternative.
+ranging from RTOS targets to Embedded Linux.
 
 Do not use this skill for the `www/` or `htmx/` variants unless the user
 explicitly asks for parity across variants.

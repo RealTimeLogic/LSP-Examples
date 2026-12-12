@@ -7,9 +7,8 @@ addEventListener("DOMContentLoaded", function() {
     function print(txt) {
         out.append(txt+"\n");
     };
-    let l=window.location
-    let protocol = l.protocol === 'https:' ? "wss://" : "ws://" 
-    let wsurl=protocol+l.host+l.pathname+"ws.lsp"
+    const wsurl = new URL("ws.lsp", location.href);
+    wsurl.protocol = location.protocol === "https:" ? "wss:" : "ws:";
     print("Connecting to: "+wsurl);
     let s = new WebSocket(wsurl);
     if( ! s ) {

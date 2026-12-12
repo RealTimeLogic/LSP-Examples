@@ -6,11 +6,6 @@ database-free CMS, HTMX fragment navigation, a two-level menu, native
 JavaScript UI code, and CMS-level SMQ support. It is suitable for real-time
 device interfaces ranging from RTOS targets to Embedded Linux systems.
 
-Applications that need database-backed content, browser-based administration,
-themes, or plugins should also consider
-[FuguHub](https://github.com/RealTimeLogic/FuguHub), which retains HTMX and SMQ
-support while providing a more advanced CMS on Mako Server.
-
 The design goal is to behave like a lightweight single-page application when
 JavaScript is available, while still behaving like a normal server-rendered CMS
 when JavaScript is disabled or a page is opened directly.
@@ -240,20 +235,13 @@ Items with `"auth": true` are emitted only when `request:user()` is present.
 
 ## Navigation JavaScript
 
-`custom/static/ui.js` is native JavaScript. It handles three jobs.
+`custom/static/ui.js` toggles the responsive menu when the user activates
+`#menuLink` or clicks outside an open mobile menu.
 
-First, it toggles the responsive menu:
+A group without its own link uses `<details>` and `<summary>`. The browser
+expands and collapses it with a click, Enter, or Space.
 
-- clicking `#menuLink` toggles `active` on the layout, menu, and menu link;
-- clicking outside an open mobile menu closes it.
-
-Second, it toggles menu groups:
-
-- group labels rendered as `<span class="nav-group-title">` expand/collapse
-  their child list with `is-open`;
-- active groups use `is-active`.
-
-Third, it keeps navigation state synchronized:
+The script also keeps navigation state synchronized.
 
 - after an HTMX request, it marks the clicked link as active;
 - on `htmx:historyRestore`, it finds the menu link matching the restored URL;

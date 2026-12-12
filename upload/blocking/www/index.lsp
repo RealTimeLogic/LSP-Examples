@@ -73,6 +73,7 @@ for more information.
 <!DOCTYPE html>
 <html>
   <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link type="text/css" href="style.css" rel="Stylesheet" />
     <script type="text/javascript" src="upload.js"></script>
   </head>
@@ -84,7 +85,7 @@ for more information.
       <div class="rtltmb">Upload Firmware</div>
       <div class="marg">
         <form method='post' enctype='multipart/form-data'>
-          <p> File: <input  type='file' size='40' name='file'/></p>
+          <p> <label for='file'>Firmware ZIP file</label> <input id='file' type='file' name='file' accept='.zip' required/></p>
           <input type='Submit' value='Upload' class="blackgrad"/>
         </form>
       </div>
@@ -94,7 +95,7 @@ for more information.
     <div id="dropbox">
       <div class="dropicon" aria-hidden="true">&#8679;</div>
       <p>Drag and drop to upload firmware.</p>
-      <p><input id="showform" type="checkbox" /> Switch to upload form.</p>
+      <p><button id="showform" type="button">Show upload form</button></p>
     </div>
 
 

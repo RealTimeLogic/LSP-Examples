@@ -58,6 +58,8 @@
     const group = activeLink.closest(".nav-group");
     if (group) {
       group.classList.add("is-active");
+      const details = activeLink.closest("details");
+      if (details) details.open = true;
     }
   }
 
@@ -75,6 +77,7 @@
   function removeConnectionWarning() {
     const overlay = document.getElementById("connectionWarning");
     if (overlay) {
+      overlay.close();
       overlay.remove();
     }
     connectionWarningKind = "";
@@ -137,16 +140,13 @@
 
     let overlay = document.getElementById("connectionWarning");
     if (!overlay) {
-      overlay = document.createElement("div");
+      overlay = document.createElement("dialog");
       overlay.id = "connectionWarning";
-      overlay.className = "connection-overlay";
+      overlay.className = "connection-panel";
       overlay.setAttribute("role", "alertdialog");
-      overlay.setAttribute("aria-modal", "true");
       overlay.setAttribute("aria-labelledby", "connectionWarningTitle");
       overlay.setAttribute("aria-describedby", "connectionWarningMessage connectionWarningRequest");
 
-      const panel = document.createElement("div");
-      panel.className = "connection-panel";
 
       const heading = document.createElement("h2");
       heading.id = "connectionWarningTitle";
@@ -178,9 +178,12 @@
         removeConnectionWarning();
       });
 
+      overlay.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        dismiss.click();
+      });
       actions.append(retry, dismiss);
-      panel.append(heading, detail, request, actions);
-      overlay.appendChild(panel);
+      overlay.append(heading, detail, request, actions);
       document.body.appendChild(overlay);
     }
 
@@ -190,7 +193,7 @@
     const request = overlay.querySelector(".connection-request");
     request.textContent = label ? `Requested page: ${label}` : "";
     request.hidden = !label;
-    overlay.querySelector(".connection-button-primary").focus();
+    if (!overlay.open) overlay.showModal();
   }
 
   function requestFailure(event, fallback) {
@@ -217,16 +220,6 @@
 
     if (menuLink && menuLink.contains(target)) {
       toggleAll();
-      event.preventDefault();
-      return;
-    }
-
-    const groupTitle = target.closest && target.closest(".nav-group-title");
-    if (groupTitle && groupTitle.tagName === "SPAN") {
-      const group = groupTitle.closest(".nav-group");
-      if (group) {
-        toggleClass(group, "is-open");
-      }
       event.preventDefault();
       return;
     }

@@ -12,12 +12,18 @@ The Linux Web Shell is a browser-based alternative to SSH. The example focuses o
 
 ## How to run
 
-Start the example with the Mako Server:
+For a local session, put the following in `mako.conf` in the `Web-Shell` directory. Uncomment the `operator` entry and enter your own password before starting Mako.
 
-```bash
-cd Web-Shell
-mako -l::www
+```lua
+host="localhost"
+sslhost="localhost"
+users={
+   -- operator="your own password"
+}
+apps={{name="", path="www"}}
 ```
+
+Run `mako` from that directory and sign in as `operator`. The shell requires a configured user database even on loopback.
 
 For more detail on starting the Mako Server, see the [command line video tutorial](https://youtu.be/vwQ52ZC5RRg) and the [command line options documentation](https://realtimelogic.com/ba/doc/?url=Mako.html#loadapp).
 

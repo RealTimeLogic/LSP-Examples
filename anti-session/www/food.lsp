@@ -18,7 +18,7 @@ response:include"header.shtml"
 
 <?lsp if not state then ?>
   <div class="notice error"><strong>Cannot continue.</strong> <?lsp=app.escapeHtml(err)?> Start again from the first page.</div>
-  <p><a class="button secondary" href="/">Start over</a></p>
+  <p><a class="button secondary" href="./">Start over</a></p>
 <?lsp else ?>
   <p class="lead">Your name has now been saved inside the encrypted JSON object.</p>
 

@@ -53,8 +53,8 @@ Reference priority:
 
 ## Key Files
 
-- `introduction/index.html` - loads htmx from CDN and uses `hx-get`, `hx-target`, and `hx-swap` to request `users.lsp`.
-- `introduction/users.lsp` - returns an HTML fragment containing a user list.
+- `introduction/index.html` - loads htmx from CDN and enhances a relative link to `users.lsp` with `hx-boost` and `hx-target`.
+- `introduction/users.lsp` - returns the user list as a fragment for htmx or as a full page for direct visits.
 - `introduction/style.css` - page styling.
 
 ## Change Guidance
@@ -71,4 +71,4 @@ cd htmx
 mako -l::introduction
 ```
 
-Open the printed URL, click the button, and verify the `#userList` area swaps in the HTML returned by `users.lsp`.
+Open the printed URL, follow the Load Users link, and verify that the list appears in `#userList`. With JavaScript disabled, the same link opens a full page.

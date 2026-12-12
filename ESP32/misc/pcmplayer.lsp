@@ -77,7 +77,9 @@ end
 </div>
 <script>
  window.onload = function() {
-   var socketURL = 'ws://<?lsp=request:url():match".-//(.+)"?>';
+   const socketURL = new URL(location.href);
+   socketURL.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+   socketURL.hash = "";
    var player = new PCMPlayer({
         encoding: 'Int16',
         channels: 1,

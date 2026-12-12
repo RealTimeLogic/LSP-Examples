@@ -1,0 +1,36 @@
+local conf = require "loadconf"
+local password = assert(require"rwfile".file(ba.openio"home", "acme/cluster-password"),
+                        "Cannot read acme/cluster-password")
+password = password:match("^([^\r\n]+)[\r\n]*$")
+assert(password, "The SMQ cluster password must be one nonempty line")
+
+local broker = require"smq.hub".create()
+local mtl = require"smq.mtl".create(password)
+local connector, closeAcme
+
+function smqConnect(request)
+   broker:connect(request)
+end
+
+function onunload()
+   if closeAcme then closeAcme() end
+   if connector then connector:shutdown() end
+   mtl:shutdown()
+   broker:shutdown()
+end
+
+local function start()
+   -- The broker and the certificate module share the same MTL object and sockets.
+   require"smq.cluster".create(broker, mtl, {name="SMQ"})
+   closeAcme = appreq"acme-cluster".configure(conf.xacme, mtl)
+   local err
+   connector, err = require"smq.conn".create(mtl, conf.clusterPort, {intf=conf.host})
+   assert(connector, err)
+   assert(connector:setlist(conf.clusterNodes), "Check the hostnames in clusterNodes")
+end
+
+local ok, err = pcall(start)
+if not ok then
+   onunload()
+   error(err)
+end

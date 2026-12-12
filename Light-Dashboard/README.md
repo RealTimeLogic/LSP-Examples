@@ -6,8 +6,6 @@ This directory contains three ready-to-run dashboard UIs for building responsive
 
 Light Dashboard is suitable across the embedded spectrum, from small RTOS targets running Xedge or a custom Barracuda App Server build to higher-level operating systems such as Embedded Linux and QNX running Mako Server. It avoids a database and keeps the CMS layer file/menu driven, making it a good fit when the web interface is developed and deployed as part of the device software. HTMX provides efficient partial-page updates, while SMQ supports live data, commands, and other real-time device interactions.
 
-For applications that need a more advanced, database-driven content system, consider [FuguHub](https://github.com/RealTimeLogic/FuguHub). FuguHub runs on Mako Server and adds SQLite-backed content, browser-based administration, themes, plugins, and AI access through MCP while retaining HTMX and SMQ support for real-time web applications.
-
 #### The introductory article for this design:
 
 - https://makoserver.net/articles/How-to-Build-an-Interactive-Dashboard-App

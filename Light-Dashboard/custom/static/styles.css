@@ -237,8 +237,8 @@ img {
     color: var(--nav-muted);
 }
 
-.nav-group.is-open .nav-group-title::after,
-.nav-group.is-active .nav-group-title::after {
+.nav-group details[open] > .nav-group-title::after,
+.nav-group.is-active > a.nav-group-title::after {
     content: "-";
     color: var(--nav-text);
 }
@@ -258,8 +258,8 @@ img {
     border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.nav-group.is-open .nav-sublist,
-.nav-group.is-active .nav-sublist {
+.nav-group details[open] > .nav-sublist,
+.nav-group.is-active > .nav-sublist {
     display: flex;
 }
 
@@ -489,18 +489,14 @@ legend {
    Connection warning
    ========================================================================== */
 
-.connection-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483647;
-    display: grid;
-    place-items: center;
-    padding: 1.5rem;
+.connection-panel::backdrop {
     background: rgba(7, 16, 27, 0.72);
 }
 
 .connection-panel {
-    width: min(32rem, 100%);
+    box-sizing: border-box;
+    width: min(32rem, calc(100% - 2rem));
+    color: var(--text);
     padding: 1.5rem;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: var(--radius-sm);

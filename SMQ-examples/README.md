@@ -13,6 +13,7 @@ This README is an index for the SMQ examples collected in this repository.
 - [REST / AJAX / RPC over SMQ](RPC/README.md) - Browser-to-server method calls built on top of SMQ.
 - [Light bulb app and light switch app](LightSwitch-And-LightBulb-App/README.md) - Companion code for the embedded-device tutorial.
 - [Cluster example](cluster/README.md) - Local clustering and redundancy experiment.
+- [ACME cluster](Acme-Cluster/README.md) - Renew a shared HTTPS certificate on one Mako broker and distribute it securely over the existing SMQ cluster connection.
 - [IoT directory](IoT/README.md) - Chat and LED-control tutorials.
 - [Using Vue.js](https://github.com/RealTimeLogic/SMQ-LED-Vue.js) - Additional external example.
 - [Using Java](https://github.com/RealTimeLogic/JavaSMQ) - Additional external example.
@@ -29,7 +30,7 @@ The subdirectories demonstrate different communication patterns on top of the sa
 ## Packaging for Xedge
 
 This directory contains multiple app roots. Package the selected app directory, not the parent directory. See [Xedge App Deployment](../Xedge-App-Deployment/README.md) for the detailed deployment workflow.
-The `cluster` example is Mako-specific as written and is not included in the generic Xedge packaging commands.
+The `cluster` and `Acme-Cluster` examples use Mako Server. Follow their individual run instructions.
 
 ```bash
 cd one2one/www

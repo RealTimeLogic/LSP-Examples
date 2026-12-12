@@ -3,6 +3,10 @@ if not ba.forkpty then
    error("\n\nThis server does not include ba.forkpty!!!\nDetails: https://realtimelogic.com/ba/doc/?url=auxlua.html#forkptylib\n\n")
 end
 
+local users = mako and mako.udb and mako.udb()
+assert(users, "Web Shell requires a configured user database. Set users in mako.conf.")
+dir:setauth(ba.create.authenticator(users, {type="digest"}))
+
 local dio = ba.openio"disk"
 local shell="/bin/sh"
 local env={TERM="xterm-color",HOME=os.getenv"HOME"}
@@ -106,32 +110,3 @@ end
 -- Enable above function
 smq.subscribe("self", {onmsg=ondata,subtopic="data"})
 smq.subscribe("self", {onmsg=onresize,subtopic="resize",json=true})
-
-
-
-
-
-if bd then -- If run in FuguHub
-   -- The 'pty' application should for security reasons only
-   -- be available to users in the pty group:
-   -- Create the permission rules.
-   local constraints = {} -- The constraints list. 
-
-   local roles={"admin"} -- Access to users in the 'admin' group.
-   local urls={"/*"} -- Protect "/* i.e. everything"
-   local methods={} -- empty = all methods
-   -- Add the 'admin' constraint. Name is of no importance.
-   constraints.admin={roles=roles,urls=urls,methods=methods} -- Assemble
-
-   -- Enable authentication for this application.
-   local authorizer = bd.db.user.jdb:authorizer()
-   authorizer:set(json.encode(constraints)) 
-   dir:setauth(bd.auth, authorizer)
-elseif mako then
-   if mako.udb then
-      local udb=mako.udb()
-      dir:setauth(ba.create.authenticator(udb,{type="digest"}))
-   else
-      tracep(false, 5, "Warning: no authenticator for webshell")
-   end
-end

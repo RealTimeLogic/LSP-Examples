@@ -23,7 +23,7 @@ After the server starts, open the HTTP URL printed in the Mako console. The OAut
 
 ## How it works
 
-The example follows the same overall flow as the original PHP sample: it redirects the browser to GitHub for authorization, receives the callback, exchanges the authorization data for access data, and then uses that data in the application flow.
+The example redirects the browser to GitHub without requesting additional scopes. On callback it exchanges the authorization code for a token with a POST and lists public repositories for the signed-in user.
 
 ## Notes / Troubleshooting
 

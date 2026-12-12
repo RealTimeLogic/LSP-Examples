@@ -1,6 +1,6 @@
 <?lsp
 
-local wikidata=request:data"data"
+local wikidata=request:method() == "POST" and request:data"data"
 if wikidata then
    local su=require"sqlutil"
    local env,conn=su.open"wiki"
@@ -19,14 +19,16 @@ end
 ?>
 <html>
   <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Create Wiki Page</title>
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="<?lsp=app.dir:baseuri()?>style.css">
   </head>
   <body>
     <main>
       <h1>Create New Wiki Page</h1>
       <form method="post">
-        <textarea name="data"></textarea>
+        <label for="data">Page text</label><br>
+        <textarea id="data" name="data"></textarea>
         <input type="submit" value="Save page" />
       </form>
     </main>

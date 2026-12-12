@@ -11,6 +11,10 @@ https://realtimelogic.com/ba/doc/?url=lua.html#response_deferred
 https://realtimelogic.com/ba/doc/?url=lua.html#CMDE
 --]]
 
+local function escapeHtml(text)
+   return (text:gsub("[&<>]", {["&"]="&amp;", ["<"]="&lt;", [">"]="&gt;"}))
+end
+
 local response = response:deferred()
 
 
@@ -45,7 +49,7 @@ local function run(conn, message)
 <?lsp
    local res=conn:exec"SELECT TO_CHAR(ts,'HH12:MI:SS MON-DD-YY') date,msg FROM messages"
    for tuple in res:tuples() do
-      print("<tr><td>",tuple.date,"</td><td>",tuple.msg,"</td></tr>")
+      print("<tr><td>",tuple.date,"</td><td>",escapeHtml(tuple.msg or ""),"</td></tr>")
    end
    print'</tbody></table></div></body></html>'
    response:close()
@@ -66,7 +70,8 @@ end
 <div class="container">
 <div class="form-group">
   <form method="post">
-    <textarea class="form-control" rows="5" name="comment"></textarea>
+    <label for="comment">Message</label>
+    <textarea id="comment" class="form-control" rows="5" name="comment"></textarea>
     <input type="submit" class="btn btn-primary" value="Save Message"/>
   </form>
 </div>
@@ -74,7 +79,7 @@ end
 
 -- Defer execution of function 'run' -> send to thread lib. See the
 -- .preload script for details.
-app.pg.run(run, request:data"comment")
+app.pg.run(run, request:method() == "POST" and request:data"comment")
 
 ?>
 

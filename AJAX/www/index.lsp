@@ -16,6 +16,7 @@ end
 ?>
 <html>
   <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AJAX Keypress Example</title>
     <style>
       body {
@@ -58,7 +59,7 @@ end
         const inputElement = document.getElementById("in");
  
         // Initialize output display
-        outputElement.innerHTML = "Enter text above.<br>";
+        outputElement.textContent = "";
  
         inputElement.addEventListener("keypress", async (event) => {
           // Prepare URL-encoded data
@@ -80,9 +81,10 @@ end
             }
  
             const data = await response.json(); // Wait for server response
-            outputElement.innerHTML += data.char; // Add response to page data
+            outputElement.append(data.char);
+            document.getElementById("error").textContent = "";
           } catch (error) {
-            console.error("Error fetching data:", error);
+            document.getElementById("error").textContent = "Could not fetch this character. Try again.";
           }
         });
       });
@@ -92,8 +94,10 @@ end
     <main>
       <h1>AJAX Keypress Example</h1>
       <p>Type in the field below. Each keypress is posted to this LSP page and the JSON response is appended to the output area.</p>
+      <label for="in">Text to send</label>
       <input id="in" type="text" autocomplete="off" />
-      <h3 id="out">JavaScript not enabled</h3>
+      <p id="error" role="status"></p>
+      <p id="out">JavaScript not enabled</p>
     </main>
   </body>
 </html>

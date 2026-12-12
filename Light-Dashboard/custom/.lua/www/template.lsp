@@ -44,7 +44,7 @@ local function emitMenu()
             if showGroupLink then
                response:write('<a href="',m.href,'" hx-get="',m.href,'" hx-push-url="true" hx-target="#main" class="nav-group-title',isActive(m) and ' is-active' or '','"',isActive(m) and ' aria-current="page"' or '','>',m.name,'</a>')
             else
-               response:write('<span class="nav-group-title">',m.name,'</span>')
+               response:write('<details',groupActive and ' open' or '','><summary class="nav-group-title">',m.name,'</summary>')
             end
             if #visibleChildren > 0 then
                response:write('<ul class="nav-sublist">')
@@ -54,6 +54,7 @@ local function emitMenu()
                end
                response:write('</ul>')
             end
+            if not showGroupLink then response:write('</details>') end
             response:write('</li>')
          end
       else

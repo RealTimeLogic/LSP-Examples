@@ -52,11 +52,14 @@ A browser shell is high risk. Treat this example as a controlled learning tool u
 - Keep authentication enabled for real deployments.
 - Do not expose the shell to untrusted networks.
 - For local-only testing, bind Mako to loopback with `host="localhost"` and `sslhost="localhost"` in `mako.conf`; the official Mako configuration docs define `host` as the HTTP interface bind setting and `sslhost` as the HTTPS interface bind setting.
-- A minimal loopback-only `mako.conf` for this example is:
+- For local testing, uncomment the `operator` entry and enter your own password in this configuration.
 
 ```lua
 host="localhost"
 sslhost="localhost"
+users={
+   -- operator="your own password"
+}
 apps={{name="", path="www"}}
 ```
 
@@ -66,7 +69,7 @@ apps={{name="", path="www"}}
 
 ## Key Files
 
-- `www/.preload`: checks `ba.forkpty`, discovers the user's shell, creates the SMQ broker, starts one PTY per SMQ client, forwards PTY output to the browser, writes browser input to the PTY, handles resize events, and configures authentication when available.
+- `www/.preload`: checks `ba.forkpty`, discovers the user's shell, creates the SMQ broker, starts one PTY per SMQ client, forwards PTY output to the browser, writes browser input to the PTY, handles resize events, and requires authentication before starting the broker.
 
 - `www/index.lsp`: serves the terminal UI, accepts SMQ requests, connects the browser SMQ client, subscribes to PTY output, publishes input and resize messages, and initializes xterm.js.
 - `www/xterm.js` and `www/xterm.css`: local terminal rendering assets.
@@ -83,7 +86,7 @@ apps={{name="", path="www"}}
 
 ```bash
 cd Web-Shell
-mako -l::www
+mako
 ```
 
 Then verify on a Linux-capable Mako build:

@@ -63,6 +63,7 @@ local function authenticate(cmd,username,user,rawId)
 end
 
 webauthn,wadir=require"webauthn".create{
+   emailUsernames=true,
    register=register,
    registered=registered,
    authenticate=authenticate,

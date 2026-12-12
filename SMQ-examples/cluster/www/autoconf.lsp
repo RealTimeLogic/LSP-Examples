@@ -38,8 +38,6 @@ local function print(...)
    response:write("<li>",...,"</li>")
 end
 
--- Start: code ripped from FuguHub
-
 local function trim(s)
    return s:gsub("^%s*(.-)%s*$", "%1")
 end
@@ -102,8 +100,6 @@ function getIpList()
    end
    return getIpListUnix()
 end
-
--- End: code ripped from FuguHub
 
 local list=getIpList()
 

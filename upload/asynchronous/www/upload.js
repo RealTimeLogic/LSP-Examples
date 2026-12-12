@@ -43,7 +43,6 @@ addEventListener("DOMContentLoaded",function() {
     });
 
     if(!canDoDragDropUpload()) {
-        body.insertAdjacentHTML("beforeend","<p>P.S. Your browser stinks!</p>");
         return;
     }
 
@@ -116,5 +115,6 @@ addEventListener("DOMContentLoaded",function() {
         accepting=false;
         dropbox.style.display="none";
         formbox.style.display="block";
+        fileinput.focus();
     });
 });

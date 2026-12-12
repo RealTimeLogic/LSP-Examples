@@ -46,7 +46,7 @@
     {
       "name": "AJAX Over WebSockets",
       "path": "AJAX-Over-WebSockets",
-      "summary": "AJAX/RPC-style browser-to-Lua calls over a persistent WebSocket connection. The example includes a server-side LSP WebSocket endpoint and both modern Promise-based and older jQuery browser clients.",
+      "summary": "AJAX/RPC-style browser-to-Lua calls over a persistent WebSocket connection. The example includes a server-side LSP WebSocket endpoint and native callback- and Promise-based browser clients.",
       "compatibility": [
         "mako",
         "xedge"
@@ -66,12 +66,12 @@
         "Lua Server Pages",
         "JSON",
         "Promises",
-        "jQuery"
+        "native DOM APIs"
       ],
       "use_when": [
         "The user wants request-response browser calls over a persistent WebSocket transport.",
         "The user wants a small custom RPC dispatcher implemented in LSP and Lua.",
-        "The user wants to compare modern Promise-based browser code with an older jQuery implementation."
+        "The user wants to compare callback- and Promise-based native JavaScript implementations."
       ],
       "avoid_when": [
         "The user wants plain HTTP AJAX without WebSockets.",
@@ -704,7 +704,7 @@
         "xedge"
       ],
       "variants": {
-        "introduction": "Basic htmx example using hx-get to load an LSP-generated user list fragment."
+        "introduction": "A relative link loads an LSP user list as an htmx fragment or as a full page."
       },
       "run": [
         "cd htmx",
@@ -1304,7 +1304,8 @@
         "RPC": "Promise-style browser RPC over SMQ with Lua server dispatch.",
         "LightSwitch-And-LightBulb-App": "Browser switch and bulb pages communicating through SMQ.",
         "IoT": "Chat and LED-control tutorial examples.",
-        "cluster": "Mako-specific local multi-node cluster simulation."
+        "cluster": "Mako-specific local multi-node cluster simulation.",
+        "Acme-Cluster": "Two Mako brokers renewing and distributing a shared Let's Encrypt certificate over their existing SMQ cluster connection."
       },
       "topics": [
         "publish subscribe",
@@ -1556,7 +1557,8 @@
       ],
       "run": [
         "cd Web-Shell",
-        "mako -l::www"
+        "Configure loopback and users in mako.conf as shown in README.md",
+        "mako"
       ],
       "use_when": [
         "The user wants to study ba.forkpty, PTY lifecycle handling, and browser terminal integration.",

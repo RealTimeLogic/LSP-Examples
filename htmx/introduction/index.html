@@ -1,5 +1,6 @@
 <html>
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LSP + htmx Example</title>
   <script src="https://unpkg.com/htmx.org@1.9.10"></script>
   <link rel="stylesheet" href="style.css">
@@ -7,16 +8,11 @@
 <body>
   <main>
     <h1>User Directory</h1>
-    <p>Click the button to request a server-rendered HTML fragment from <code>users.lsp</code>.</p>
+    <p>Follow the link to request a server-rendered HTML fragment from <code>users.lsp</code>.</p>
 
-    <button
-      hx-get="/users.lsp"
-      hx-target="#userList"
-      hx-swap="innerHTML">
-      Load Users
-    </button>
+    <a href="users.lsp" hx-boost="true" hx-target="#userList" hx-push-url="false">Load Users</a>
 
-    <div id="userList">
+    <div id="userList" aria-live="polite">
       User list will load here.
     </div>
   </main>

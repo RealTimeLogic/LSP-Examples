@@ -87,7 +87,7 @@ end
 
 -- This helper function will make API requests to GitHub, setting
 -- the appropriate headers GitHub expects, and decoding the JSON response
-local function apiRequest(url, query)
+local function apiRequest(url, query, method)
    local  headers={
       Accept='application/vnd.github.v3+json, application/json',
       ['User-Agent'] = 'https://example-app.com/'
@@ -96,7 +96,7 @@ local function apiRequest(url, query)
       headers.Authorization = 'Bearer ' .. session.access_token
    end
    local http = require"httpm".create{shark=mako.sharkclient()}
-   local json,err = http:json(url, query, {header=headers})
+   local json,err = http:json(url, query, {header=headers,method=method})
    if not json then
       trace("Failed",url,err)
       return {}
@@ -117,7 +117,7 @@ if get.action == 'login' then
     response_type = 'code',
     client_id = githubClientID,
     redirect_uri = baseURL,
-    scope = 'user public_repo',
+    -- Public account and repository data need no additional OAuth scope.
     state = session.state
   }
 
@@ -141,13 +141,13 @@ if get.code then
   end
 
   -- Exchange the auth code for an access token
-  token = apiRequest(tokenURL, {
+  local token = apiRequest(tokenURL, {
     grant_type = 'authorization_code',
     client_id = githubClientID,
     client_secret = githubClientSecret,
     redirect_uri = baseURL,
     code = get.code
-  })
+  }, "POST")
   session.access_token = token.access_token
 
   response:sendredirect(baseURL)
@@ -155,8 +155,9 @@ end
 
 
 if get.action == 'repos' then
-  -- Find all repos created by the authenticated user
-  repos = apiRequest(apiURLBase..'user/repos',{
+  -- List public repositories visible to the signed-in user.
+  local repos = apiRequest(apiURLBase..'user/repos',{
+    visibility = 'public',
     sort = 'created',
     direction = 'desc'
   })

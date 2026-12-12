@@ -6,30 +6,6 @@
   <script>
 
 
-/* Create the required full WebSocket URL from a path component
-*/
-function wsURL() {
-  var l = window.location;
-  // Function to strip off filename if present in the path
-  function stripFilename(path) {
-    if (path.endsWith('/')) {
-      return path;
-    }
-    const lastSegment = path.split('/').pop();
-    return lastSegment.includes('.') ? path.substring(0, path.lastIndexOf('/')) : path;
-  };
-  // Extract and process the path
-  var path = l.pathname;
-  var strippedPath = stripFilename(path);
-
-  // Construct WebSocket URL
-  return ((l.protocol === "https:") ? "wss://" : "ws://") +
-    l.hostname +
-    (l.port && l.port != 80 && l.port != 443 ? ":" + l.port : "") +
-    strippedPath;
-};
-
-
 /* AJAX service factory function (the AJAX client library).  
    createAjax Args:
      service: the URI (relative path) to the AJAX WebSocket server resource
@@ -50,9 +26,18 @@ function wsURL() {
       ...args: the arguments sent to the server side service, if any.
 */
 function createAjax(service,onopen,onclose) {
-   var sock = new WebSocket(wsURL()+service);
+   const url = new URL(service, location.href);
+   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+   const sock = new WebSocket(url);
    sock.onopen=onopen;
-   sock.onclose=onclose;
+   sock.onclose=function() {
+      for (const id of Object.keys(callbacks)) {
+         const callback=callbacks[id];
+         delete callbacks[id];
+         callback(null, "Connection closed");
+      }
+      onclose();
+   };
    var callbacks={} // saved ajax callbacks: key=id, val=function
    /* WebSocket data received from server. Convert the JSON response to
       an object, find the AJAX callback, and call the callback.
@@ -66,6 +51,7 @@ function createAjax(service,onopen,onclose) {
    // Return function used for sending AJAX requests.
    return function(callback, service, ...args) {
       if(typeof callback != "function") throw("Missing callback");
+      if (sock.readyState !== WebSocket.OPEN) return callback(null, "Connection closed");
       var rpcID; // Find a unique ID
       do {
          rpcID=Math.floor(Math.random() * 100000);
@@ -74,7 +60,7 @@ function createAjax(service,onopen,onclose) {
       // Convert to JSON and send data to server.
       sock.send(JSON.stringify({rpcID:rpcID,service:service,args:args}));
    };
-}; // End 'createAjax': 22 lines of code :-)
+};
 
 
 addEventListener("DOMContentLoaded", function() {
@@ -88,7 +74,7 @@ addEventListener("DOMContentLoaded", function() {
     disableInputs(true); //Initially disabled, then enabled when WebSocket is up
 
     // Create the AJAX client instance
-    var ajax=createAjax('/service.lsp', // The server side WebSocket service
+    var ajax=createAjax('service.lsp', // The server side WebSocket service
                         function() { disableInputs(false); }, // WS Up
                         function() { disableInputs(true); } // WS Down
                        );

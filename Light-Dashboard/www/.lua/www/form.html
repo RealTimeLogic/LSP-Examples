@@ -1,5 +1,9 @@
 <?lsp
 
+local function escapeHtml(text)
+   return (text:gsub('[&<>"]', {['&']='&amp;', ['<']='&lt;', ['>']='&gt;', ['"']='&quot;'}))
+end
+
 local data -- POST data
 if "POST" == request:method() then
    local ajax=request:header"x-ajax" -- Set if AJAX call.
@@ -33,19 +37,19 @@ page.counter = page.counter and page.counter+1 or 1
       <div class="pure-g">
         <div class="pure-u-1 pure-u-md-1-3">
           <label for="first_name">First Name</label>
-          <input type="text" id="first_name" name="first_name" value="<?lsp=data.first_name or''?>" class="pure-u-23-24" />
+          <input type="text" id="first_name" name="first_name" value="<?lsp=escapeHtml(data.first_name or "")?>" class="pure-u-23-24" />
         </div>
         <div class="pure-u-1 pure-u-md-1-3">
           <label for="last_name">Last Name</label>
-          <input type="text" id="last_name" name="last_name" value="<?lsp=data.last_name or''?>" class="pure-u-23-24" />
+          <input type="text" id="last_name" name="last_name" value="<?lsp=escapeHtml(data.last_name or "")?>" class="pure-u-23-24" />
         </div>
         <div class="pure-u-1 pure-u-md-1-3">
           <label for="email">E-Mail</label>
-          <input type="email" id="email" name="email" value="<?lsp=data.email or''?>" class="pure-u-23-24" required="" />
+          <input type="email" id="email" name="email" value="<?lsp=escapeHtml(data.email or "")?>" class="pure-u-23-24" required="" />
         </div>
         <div class="pure-u-1 pure-u-md-1-3">
           <label for="city">City</label>
-          <input type="text" id="city" name="city" value="<?lsp=data.city or''?>" class="pure-u-23-24" />
+          <input type="text" id="city" name="city" value="<?lsp=escapeHtml(data.city or "")?>" class="pure-u-23-24" />
         </div>
         <div class="pure-u-1 pure-u-md-1-3">
           <label for="state">State</label>

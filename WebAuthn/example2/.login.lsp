@@ -6,15 +6,17 @@ local base=app.dir:baseuri()
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta charset="UTF-8">
 <title>WebAuthn Example 2: login</title>
-  <script src="https://unpkg.com/@simplewebauthn/browser/dist/bundle/index.umd.min.js"></script>
+  <script src="https://unpkg.com/@simplewebauthn/browser@14.2.0/dist/bundle/index.umd.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script> <!-- Add Tailwind CSS -->
 </head>
 <body class="bg-gray-100 flex items-center justify-center min-h-screen">
   <div class="bg-white p-6 rounded-lg shadow-md w-96">
     <h1 class="text-xl font-bold text-center mb-4">Sign In with Passkey</h1>
     <form id="auth-form" class="space-y-4">
+      <label for="user">Email address</label>
       <input type="email" id="user" name="user" autocomplete="username webauthn" required 
              placeholder="Enter your email" class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
       <button type="submit"
@@ -25,13 +27,14 @@ local base=app.dir:baseuri()
     <button id="register-btn" class="w-full mt-4 bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition hidden">
       Register
     </button>
-    <div id="messages" class="text-center text-sm text-gray-700 mt-4"></div>
+    <div id="messages" role="status" class="text-center text-sm text-gray-700 mt-4"></div>
   </div>
 
   <script>
 const { startAuthentication, startRegistration } = SimpleWebAuthnBrowser;
 const form = document.getElementById('auth-form');
 const userInput = document.getElementById('user');
+const readEmail = () => userInput.value.trim().toLowerCase();
 const messagesDiv = document.getElementById('messages');
 const registerBtn = document.getElementById('register-btn');
 
@@ -45,8 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      // Normalize as per: WebAuthn.md#database-schema
-      const user = userInput.value.trim().toLowerCase();
+      const user = readEmail();
 
       try {
          const authOptionsResponse = await fetch('<?lsp=base?>webauthn/authoptions', {
@@ -63,7 +65,7 @@ form.addEventListener('submit', async (event) => {
          }
 
          try {
-            const authResponse = await startAuthentication(options);
+            const authResponse = await startAuthentication({ optionsJSON: options });
             const verificationResponse = await fetch('<?lsp=base?>webauthn/authenticate', {
                  method: 'POST',
                      headers: { 'Content-Type': 'application/json' },
@@ -95,7 +97,8 @@ form.addEventListener('submit', async (event) => {
    });
 
 registerBtn.addEventListener('click', async () => {
-      const user = userInput.value;
+      if (!form.reportValidity()) return;
+      const user = readEmail();
 
       try {
          const regOptionsResponse = await fetch('<?lsp=base?>webauthn/regoptions', {

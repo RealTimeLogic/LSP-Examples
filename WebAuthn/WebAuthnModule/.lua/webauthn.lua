@@ -174,8 +174,14 @@ local function addUser(self,username,user)
 end
 
 
+local function accountName(self,name)
+   if self._emailUsernames then return name:match("^%s*(.-)%s*$"):lower() end
+   return name
+end
+
 -- Method webauth:quarantined
 local function wa_quarantined(self,username)
+   username=accountName(self,username)
    for url,q in pairs(self._quarantined) do
       if username==q[1] then return q[2],url end
    end
@@ -208,24 +214,31 @@ local function parseJsonRequest(cmd)
 end
 
 
+local function requestUser(self,cmd)
+   local data=parseJsonRequest(cmd)
+   if type(data)=="table" and type(data.user)=="string" then
+      local name=accountName(self,data.user)
+      if name~="" then return name end
+   end
+   cmd:json{ok=false,msg="Invalidrequest"}
+end
+
 -----------------------------------------
 -- Start REST API web-services functions
 
 -- Arg cmd: request/response
 local function finduser(self,cmd)
-   local t=parseJsonRequest(cmd)
-   if self._users[t.user] then
+   local username=requestUser(self,cmd)
+   if self._users[username] then
       cmd:json{ok=true}
    end
-   local msg=wa_quarantined(self,t.user) and "quarantined" or "notfound"
+   local msg=wa_quarantined(self,username) and "quarantined" or "notfound"
    cmd:json{ok=false,msg=msg}
 end
 
 local function regoptions(self,cmd)
    local excludeCredentials
-   local t=parseJsonRequest(cmd)
-   local username=t.user
-   if not username then cmd:json{ok=false,msg="Invalidrequest"} end
+   local username=requestUser(self,cmd)
    local user=self._users[username]
    if user and next(user) then -- if we have existing authenticator(s)
       excludeCredentials={}
@@ -294,15 +307,15 @@ local function register(self,cmd)
 end
 
 local function authoptions(self,cmd)
-   local t=parseJsonRequest(cmd)
-   local user=self._users[t.user]
+   local username=requestUser(self,cmd)
+   local user=self._users[username]
    if user then
       local creds={}
       for rawId in pairs(user) do
          table.insert(creds,{type="public-key",id=b64enc(rawId)})
       end
       cmd:json{
-         challenge=createChallenge(cmd,t.user),
+         challenge=createChallenge(cmd,username),
          timeout=60000,
          id=rpId(self,cmd),
          userVerification="preferred", -- Recommended
@@ -310,7 +323,7 @@ local function authoptions(self,cmd)
          allowCredentials=creds
       }
    end
-   local msg=wa_quarantined(self,t.user) and "quarantined" or "notfound"
+   local msg=wa_quarantined(self,username) and "quarantined" or "notfound"
    cmd:json{ok=false,msg=msg}
 end
 
@@ -372,7 +385,18 @@ function wa:validate(url) return wa_validate(self,url) end
 
 function wa:get() return self._users end
 
-function wa:set(db) self._users=db end
+function wa:set(db)
+   if self._emailUsernames then
+      local users={}
+      for name,credentials in pairs(db) do
+         local email=accountName(self,name)
+         assert(not users[email],"Duplicate email in passkey database: "..email)
+         users[email]=credentials
+      end
+      db=users
+   end
+   self._users=db
+end
 
 local function create(op,o)
    assert("function"==type(op.register))
@@ -384,6 +408,7 @@ local function create(op,o)
    o._rp={}
    o._rp.name=op.rp and op.rp.name or "Barracuda App Server"
    o._rp.id=op.rp and op.rp.id
+   o._emailUsernames=op.emailUsernames
    o._origin=op.origin
    o._users,o._quarantined={},{}
    local dir=ba.create.dir"webauthn"

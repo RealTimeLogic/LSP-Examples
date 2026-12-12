@@ -223,9 +223,6 @@ Use UTF-8 or US-ASCII for text bodies and encoded subjects. The parser returns
 MIME structure. Re-save older templates as UTF-8 before importing them. Ordinary
 EML attachments are excluded from body selection and inline parts.
 
-Keep the five modules in `eml/.lua/eml/` identical to FuguHub's
-`plugins/large-file-mailer/.lua/eml/` when maintaining the parser.
-
 This return value is shaped so it can be extended and then sent through `socket.mail()`.
 
 #### Using the Parsed Message with `socket.mail()`

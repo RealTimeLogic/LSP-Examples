@@ -94,7 +94,10 @@
 
     function removeConnectionWarning() {
         var overlay = document.getElementById('connectionWarning');
-        if (overlay) overlay.remove();
+        if (overlay) {
+            overlay.close();
+            overlay.remove();
+        }
         connectionWarningKind = '';
     }
 
@@ -150,16 +153,13 @@
 
         var overlay = document.getElementById('connectionWarning');
         if (!overlay) {
-            overlay = document.createElement('div');
+            overlay = document.createElement('dialog');
             overlay.id = 'connectionWarning';
-            overlay.className = 'connection-overlay';
+            overlay.className = 'connection-panel';
             overlay.setAttribute('role', 'alertdialog');
-            overlay.setAttribute('aria-modal', 'true');
             overlay.setAttribute('aria-labelledby', 'connectionWarningTitle');
             overlay.setAttribute('aria-describedby', 'connectionWarningMessage connectionWarningRequest');
 
-            var panel = document.createElement('div');
-            panel.className = 'connection-panel';
             var heading = document.createElement('h2');
             heading.id = 'connectionWarningTitle';
             heading.className = 'connection-title';
@@ -184,9 +184,12 @@
                 connectionWarningDismissed = true;
                 removeConnectionWarning();
             });
+            overlay.addEventListener('cancel', function (event) {
+                event.preventDefault();
+                dismiss.click();
+            });
             actions.append(retry, dismiss);
-            panel.append(heading, detail, request, actions);
-            overlay.appendChild(panel);
+            overlay.append(heading, detail, request, actions);
             document.body.appendChild(overlay);
         }
 
@@ -196,7 +199,7 @@
         var requestDetail = overlay.querySelector('.connection-request');
         requestDetail.textContent = label ? 'Requested page: ' + label : '';
         requestDetail.hidden = !label;
-        overlay.querySelector('.connection-button-primary').focus();
+        if (!overlay.open) overlay.showModal();
     }
 
     function requestFailure(event, fallback) {

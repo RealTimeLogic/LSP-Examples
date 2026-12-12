@@ -3,7 +3,7 @@
   "path": "Web-Shell",
   "summary": "Linux-oriented browser shell that uses ba.forkpty for a server-side pseudo-terminal and SMQ plus xterm.js for the browser terminal UI.",
   "compatibility": ["mako"],
-  "run": ["cd Web-Shell", "mako -l::www"],
+  "run": ["cd Web-Shell", "Configure loopback and users in mako.conf as shown in README.md", "mako"],
   "use_when": [
     "The user wants to study ba.forkpty, PTY lifecycle handling, and browser terminal integration.",
     "The user wants a Linux web shell example that bridges terminal input and output over SMQ."

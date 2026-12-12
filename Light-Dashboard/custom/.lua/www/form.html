@@ -1,5 +1,9 @@
 <?lsp
 
+local function escapeHtml(text)
+   return (text:gsub('[&<>"]', {['&']='&amp;', ['<']='&lt;', ['>']='&gt;', ['"']='&quot;'}))
+end
+
 local data -- POST data
 if "POST" == request:method() then
    local ajax=request:header"hx-request" -- Set if HTMX AJAX call.
@@ -40,19 +44,19 @@ page.counter = page.counter and page.counter+1 or 1
       <div class="form-grid">
         <div class="form-field">
           <label for="first_name">First Name</label>
-          <input type="text" id="first_name" name="first_name" value="<?lsp=data.first_name or''?>" />
+          <input type="text" id="first_name" name="first_name" value="<?lsp=escapeHtml(data.first_name or "")?>" />
         </div>
         <div class="form-field">
           <label for="last_name">Last Name</label>
-          <input type="text" id="last_name" name="last_name" value="<?lsp=data.last_name or''?>" />
+          <input type="text" id="last_name" name="last_name" value="<?lsp=escapeHtml(data.last_name or "")?>" />
         </div>
         <div class="form-field">
           <label for="email">E-Mail</label>
-          <input type="email" id="email" name="email" value="<?lsp=data.email or''?>" required="" />
+          <input type="email" id="email" name="email" value="<?lsp=escapeHtml(data.email or "")?>" required="" />
         </div>
         <div class="form-field">
           <label for="city">City</label>
-          <input type="text" id="city" name="city" value="<?lsp=data.city or''?>" />
+          <input type="text" id="city" name="city" value="<?lsp=escapeHtml(data.city or "")?>" />
         </div>
         <div class="form-field">
           <label for="state">State</label>

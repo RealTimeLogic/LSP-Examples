@@ -28,7 +28,7 @@ After the server starts, open the HTTP URL printed in the Mako console. `promise
 
 ## How it works
 
-`service.lsp` upgrades eligible HTTP requests to a WebSocket by calling `ba.socket.req2sock(request)`. Once the socket is established, the page runs a loop that reads JSON messages, resolves the requested service path against a Lua table of exported functions, executes the function with `pcall(...)`, and writes back a JSON response containing the result or error.
+`service.lsp` upgrades eligible HTTP requests to a WebSocket by calling `ba.socket.req2sock(request)`. Once the socket is established, the page runs a loop that reads JSON messages, looks up one of three exported functions (`math/add`, `math/subtract`, or `os/date`), executes the function with `pcall(...)`, and writes back a JSON response containing the result or error.
 
 The browser examples then use that WebSocket channel as if it were an AJAX or RPC endpoint. In practical terms, the browser sends a request, the server runs Lua code, and the browser receives structured data it can use to update the UI.
 

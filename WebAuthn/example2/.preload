@@ -120,6 +120,7 @@ end
 
 
 webauthn,wadir=require"webauthn".create{
+   emailUsernames=true,
    register=register,
    registered=registered,
    authenticate=authenticate,

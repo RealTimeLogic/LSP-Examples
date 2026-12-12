@@ -54,6 +54,7 @@ end
 <!DOCTYPE html>
 <html>
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DB test</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -63,7 +64,8 @@ end
 <h1>Add Data:</h1>
 
 <form method="POST">
-  <input type="text" name="element" value=""><br>
+  <label for="element">New element</label>
+  <input id="element" type="text" name="element" value=""><br>
   <input type="submit" value="Submit">
 </form>
 
@@ -72,14 +74,18 @@ end
 <ul>
 <?lsp
 
--- Create a new DB connection object and use the object for reading
+local function escapeHtml(text)
+   return (text:gsub("[&<>]", {["&"]="&amp;", ["<"]="&lt;", [">"]="&gt;"}))
+end
+
+-- Create a new DB connection object for reading
 local conn = app.openconn()
 while true do
    local cur,err=conn:execute"SELECT id,element FROM list ORDER BY id DESC LIMIT 400"
    if cur then
       local id,element=cur:fetch()
       while id do
-         response:write("<li>",id," : ", element,"</li>")
+         response:write("<li>",id," : ", escapeHtml(element or ""),"</li>")
          id,element=cur:fetch()
       end
       break
@@ -102,7 +108,7 @@ conn:close() -- Remember to close the 'read' DB connection object
 <script>
 addEventListener("DOMContentLoaded", function() {
     var d=new Date();
-    document.querySelector("form > input[type=text]").value=
+    document.querySelector("form input[type=text]").value=
         d.toUTCString()+" : "+d.getMilliseconds();
     document.querySelector("form").requestSubmit();
 });

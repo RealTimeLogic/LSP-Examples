@@ -9,7 +9,7 @@ This directory currently contains the introductory example used in the tutorial 
 ## Files
 
 - `introduction/index.html` - The browser-facing page for the introductory htmx example.
-- `introduction/users.lsp` - Server-side LSP endpoint that returns the HTML fragment used by the page.
+- `introduction/users.lsp` - Renders the user list for both direct visits and htmx requests.
 
 ## How to run
 
@@ -26,7 +26,7 @@ After the server starts, open the HTTP URL printed in the Mako console.
 
 ## How it works
 
-The browser loads `index.html`, and htmx issues HTTP requests to `users.lsp` whenever the page needs updated server-rendered content. Instead of exchanging JSON and manually rebuilding the UI in JavaScript, the server returns ready-to-insert HTML fragments.
+The Load Users link opens `users.lsp`. When htmx is available it requests a fragment and inserts the list into the current page. Following the link with JavaScript disabled opens the same list on its own page.
 
 ## Packaging for Xedge
 
@@ -42,5 +42,5 @@ Upload the generated ZIP with the Xedge App Upload tool.
 
 ## Notes / Troubleshooting
 
-- If the page loads but nothing updates, confirm that `users.lsp` is being served and that JavaScript is enabled.
+- If the list opens on a separate page, check whether the browser loaded htmx from the CDN.
 - This example keeps the frontend intentionally small so the htmx request/response pattern is easy to inspect.

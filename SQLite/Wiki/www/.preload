@@ -15,23 +15,13 @@ if not su.exist"wiki" then
 end
 
 
--- The following table and functions are used by function text2html.
-local specialchars = {
-  ['&'] = '&amp;',
-  ['"'] = '&quot;',
-  ['<'] = '&lt;',
-  ['>'] = '&gt;',
-}
-local function special(x) return specialchars[x] end
-local function quote(str)
-  return(gsub(str, '([&"<>])', special))
+function escapeHtml(text)
+   return (text:gsub('[&<>"]', {['&']='&amp;', ['<']='&lt;', ['>']='&gt;', ['"']='&quot;'}))
 end
-local function p(txt)
-   return string.format("<p>%s</p>",txt)
-end
--- Convert text to html. Used by 'wikifunc' and '.edit/modify.lsp'
+
+-- Only the rendered wiki view needs line breaks converted to markup.
 function text2html(txt)
-   return txt:gsub('([&"<>])',special):gsub("\n","<br>")
+   return (escapeHtml(txt):gsub("\n","<br>"))
 end
 local text2html=text2html -- Must be a closure when used in wikifunc
 

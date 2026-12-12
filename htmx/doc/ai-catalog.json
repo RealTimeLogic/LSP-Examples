@@ -7,7 +7,7 @@
     "xedge"
   ],
   "variants": {
-    "introduction": "Basic htmx example using hx-get to load an LSP-generated user list fragment."
+    "introduction": "A relative link loads an LSP user list as an htmx fragment or as a full page."
   },
   "run": [
     "cd htmx",

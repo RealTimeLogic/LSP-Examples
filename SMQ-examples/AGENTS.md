@@ -81,6 +81,7 @@ Use the exact native API documented in `basapi.md`. If a subexample has its own 
 - `LightSwitch-And-LightBulb-App/`: switch and bulb pages using SMQ.
 - `BlobArena/`: AI-generated multiplayer Canvas game variants using SMQ.
 - `cluster/`: local Mako cluster simulation; follow `cluster/README.pdf` for setup.
+- `Acme-Cluster/`: two Mako brokers sharing a Let's Encrypt certificate over MTL; follow `Acme-Cluster/README.md` for DNS, key provisioning, and verification.
 
 ## Change Guidance
 

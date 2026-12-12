@@ -1,14 +1,10 @@
 <?lsp
 
--- Basic math lib for adding and subtracting.
-local math={}
-function math.add(a,b) return a + b end
-function math.subtract(a,b) return a - b end
-
--- The AJAX API we expose to the client
+-- Only the operations listed here can be called by the browser.
 local rpc={
-   math=math,
-   os=os -- Lua 'os' lib: https://realtimelogic.com/ba/doc/luaref_index.html?url=manual.html#6.9
+   ["math/add"]=function(a,b) return a + b end,
+   ["math/subtract"]=function(a,b) return a - b end,
+   ["os/date"]=os.date
 }
 
 -- Socket intro: https://realtimelogic.com/ba/doc/?url=SockLib.html
@@ -19,14 +15,8 @@ local function service(sock)
       local req=sock:read() -- Wait for next AJAX request
       if not req then break end -- Socket closed
       req=ba.json.decode(req) -- Convert JSON to Lua object
-      local func -- The function requested by the client
-      pcall(function() -- try/catch equiv.
-         -- The REST string req.service is in form "obj/subobj/func"
-         -- Iterate object hierarchy until we find the function 
-         local x=rpc -- root
-         for n in req.service:gmatch"(%w+)/?" do x = x[n] end
-         if type(x) == "function" then func=x end
-      end)
+      if type(req) ~= "table" then break end
+      local func=rpc[req.service]
       if func then -- We found the requested function
          -- Call requested (AJAX) function in protected mode.
          -- Unpack and pass in all arguments

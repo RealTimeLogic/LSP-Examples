@@ -229,7 +229,7 @@ The following schema explains the `webauth` data structure. It is the format you
 
 - Each user is identified by a **unique username**, which serves as the key in the `users` table.
 - The username **does not have to be an email address**.
-- If an email address is used as a username, it must be **normalized externally** before being stored in this structure.
+- Both email examples set `emailUsernames=true` when creating the module. Registration, lookup and database loading trim surrounding whitespace and lowercase email addresses. If two saved accounts normalize to the same address, resolve the duplicate before loading the database. Other applications keep case-sensitive usernames by default.
 
 ### Multiple Authenticators per User
 

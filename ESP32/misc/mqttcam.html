@@ -65,7 +65,9 @@ window.addEventListener("load", (event) => {
     
     client.on("message", (topic, message) => {
         const blob = new Blob([message], { type: 'image/jpeg' });
+        const previousURL = img.src;
         img.src = URL.createObjectURL(blob);
+        if (previousURL) URL.revokeObjectURL(previousURL);
         frameCounter++;
         msg.textContent = `Frames: ${frameCounter}`;
     });

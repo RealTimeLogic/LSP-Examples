@@ -76,18 +76,13 @@ The content `<div>` is where all your content goes.
     color: #888;
 }
 
-.connection-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 2147483647;
-    display: grid;
-    place-items: center;
-    padding: 1.5rem;
+.connection-panel::backdrop {
     background: rgba(0, 0, 0, 0.72);
 }
 
 .connection-panel {
-    width: min(32rem, 100%);
+    box-sizing: border-box;
+    width: min(32rem, calc(100% - 2rem));
     padding: 1.5rem;
     border: 1px solid #d7d7d7;
     border-radius: 0.5rem;

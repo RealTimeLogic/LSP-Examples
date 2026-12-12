@@ -64,7 +64,7 @@ Reference priority:
 
 - Keep `service.lsp` focused on WebSocket RPC dispatch.
 - Preserve the request/response envelope fields unless updating both browser clients: `rpcID`, `service`, `args`, `rsp`, and `err`.
-- Be careful when exposing Lua functions. The example exposes `math` and `os` for demonstration; production code should expose only intentional service functions.
+- Keep the RPC table limited to the named operations used by the clients.
 - Keep `promise.html` as the preferred modern client if adding or documenting new client behavior.
 - Do not convert this example to SMQ; use `SMQ-examples/RPC` when the user wants RPC over SMQ.
 

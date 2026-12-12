@@ -118,7 +118,9 @@ window.addEventListener("load", (event) => {
 
   function setImg(imgChunkArray) {
     const blob = new Blob(imgChunkArray, { type: 'image/jpeg' });
+    const previousURL = img.src;
     img.src = URL.createObjectURL(blob);
+    if (previousURL) URL.revokeObjectURL(previousURL);
     frameCounter++;
     msg.textContent = `Frames: ${frameCounter}, RSSI: ${rssi}`;
   };
@@ -128,7 +130,7 @@ window.addEventListener("load", (event) => {
   smq.onconnect=(etid, rnd, ipaddr) => {
     console.log("onconnect, client's Ephemeral Topic ID="+etid);
     msg.textContent="Connected; Waiting for images...";
-    smq.subscribe("info", {datatype:"text", onmsg: (msg) => msg.textContent=msg});
+    smq.subscribe("info", {datatype:"text", onmsg: (text) => msg.textContent=text});
     smq.subscribe("img", {onmsg: (img) => setImg([img])});
     let chunks = [];
     smq.subscribe("img/chunk", {onmsg: (imgChunk) => chunks.push(imgChunk)});

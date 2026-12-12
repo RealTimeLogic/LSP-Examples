@@ -1,5 +1,6 @@
 <html>
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wiki Index</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +16,8 @@ local pages=0 -- Pages in Wiki
 local function emitlinks(cur)
    local relpath,data = cur:fetch()
    while relpath do
-      response:write("<a href='",relpath,"'>",relpath,"</a><br>")
+      local href=relpath:gsub("[^/]+", ba.urlencode) -- Encode each page name, keeping path separators.
+      response:write('<a href="./',app.escapeHtml(href),'">',app.escapeHtml(relpath),'</a><br>')
       relpath,data = cur:fetch()
       pages = pages +1
    end

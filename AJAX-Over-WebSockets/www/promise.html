@@ -5,26 +5,6 @@
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"/>
   <script>
 
-/* Create the required full WebSocket URL from a path component
-*/
-function wsURL() {
-  var l = window.location;
-  function stripFilename(path) {
-    if (path.endsWith('/')) {
-      return path;
-    }
-    const lastSegment = path.split('/').pop();
-    return lastSegment.includes('.') ? path.substring(0, path.lastIndexOf('/')) : path;
-  };
-  var path = l.pathname;
-  var strippedPath = stripFilename(path);
-  return ((l.protocol === "https:") ? "wss://" : "ws://") +
-    l.hostname +
-    (l.port && l.port != 80 && l.port != 443 ? ":" + l.port : "") +
-    strippedPath;
-};
-
-
 /* AJAX service factory function (the AJAX client library).  
    createAjax Args:
      service: the URI (relative path) to the AJAX WebSocket server resource
@@ -36,11 +16,6 @@ function wsURL() {
    This function connects to the server using WebSocket and returns
    the AJAX function:
      ajax(REST-URI, ...args)
-       callback: the callback function that is called when an AJAX
-                 response is received. The callback receives two
-                 arguments, the response data and an error code. The
-                 response data is null on error and the error code is
-                 set.
       REST-URI: the server side service to call, example: 'math/add'
       ...args: the arguments sent to the server side service, if any.
 
@@ -48,11 +23,19 @@ function wsURL() {
      https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise
 */
 function createAjax(service, onopen, onclose) {
-    const sock = new WebSocket(wsURL() + service);
+    const url = new URL(service, location.href);
+    url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    const sock = new WebSocket(url);
     sock.onopen = onopen;
-    sock.onclose = onclose;
+    sock.onclose = function () {
+        for (const id of Object.keys(callbacks)) {
+            callbacks[id].reject(new Error("Connection closed"));
+            delete callbacks[id];
+        }
+        onclose();
+    };
 
-    const callbacks = {}; // Save AJAX callbacks with key=id, value=function
+    const callbacks = {}; // Map each request ID to its resolve and reject functions.
 
     // WebSocket data received from server; process JSON response
     sock.onmessage = function (e) {
@@ -68,6 +51,7 @@ function createAjax(service, onopen, onclose) {
 
     // Return an async function for sending AJAX requests
     return async function (service, ...args) {
+        if (sock.readyState !== WebSocket.OPEN) throw new Error("Connection closed");
         // Find a unique ID and save promise callbacks: rpcID is the key
         let rpcID;
         do {
@@ -95,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Create the AJAX client instance
     const ajax = createAjax(
-        '/service.lsp',
+        'service.lsp',
         () => disableInputs(false), // WebSocket connection opened
         () => disableInputs(true) // WebSocket connection closed
     );

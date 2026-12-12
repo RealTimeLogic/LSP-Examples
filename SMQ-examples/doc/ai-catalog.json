@@ -33,7 +33,8 @@
     "RPC": "Promise-style browser RPC over SMQ with Lua server dispatch.",
     "LightSwitch-And-LightBulb-App": "Browser switch and bulb pages communicating through SMQ.",
     "IoT": "Chat and LED-control tutorial examples.",
-    "cluster": "Mako-specific local multi-node cluster simulation."
+    "cluster": "Mako-specific local multi-node cluster simulation.",
+    "Acme-Cluster": "Two Mako brokers renewing and distributing a shared Let's Encrypt certificate over their existing SMQ cluster connection."
   },
   "topics": [
     "publish subscribe",

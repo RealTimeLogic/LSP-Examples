@@ -1,5 +1,9 @@
 
 <?lsp
+local function escapeHtml(text)
+   return (text:gsub("[&<>]", {["&"]="&amp;", ["<"]="&lt;", [">"]="&gt;"}))
+end
+
 local username
 local session = request:session()
 local data=request:data()
@@ -17,6 +21,7 @@ end
 <!DOCTYPE html>
 <html>
   <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta charset="utf-8">
     <title>HTML Form Example</title>
     <style>
@@ -66,13 +71,14 @@ end
     <main>
       <form method="post">
          <?lsp if username then ?>
-            <h1>Hello <?lsp=username?></h1>
+            <h1>Hello <?lsp=escapeHtml(username)?></h1>
             <p>The submitted username is stored in the session. Submit again to terminate the session.</p>
             <input type="submit" value="Logout">
          <?lsp else ?>
             <h1>HTML Form Example</h1>
             <p>Enter any username and submit the form. This beginner example stores the value in the session.</p>
-            <input type="text" name="username" autocomplete="off">
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" autocomplete="username">
             <input type="submit" value="Login">
          <?lsp end ?>
       </form>
