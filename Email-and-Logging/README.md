@@ -141,7 +141,9 @@ The example provides the parser in [`.lua/eml`](eml/.lua/eml), and [`.preload`](
 local eml = require'eml/EmailMessage'
 ```
 
-If you want to reuse the parser in another BAS application, copy the `eml` module files into that application's Lua module path and set up loading in the same way.
+To reuse the parser, copy [EmailMessage.lua](eml/.lua/eml/EmailMessage.lua) and
+[Decoder.lua](eml/.lua/eml/Decoder.lua) into the `eml` directory on your
+application's Lua module path. Load `eml/EmailMessage` as shown above.
 
 #### What Is an EML File?
 
@@ -179,13 +181,14 @@ The [.preload script](eml/.preload) performs the following steps:
 
 #### Example Walkthrough
 
-The core flow in [`.preload`](/a:/Email-and-Logging/eml/.preload) is:
+The core flow in [`.preload`](eml/.preload) is:
 
 ```lua
 mako.createloader(io)
 local eml = require'eml/EmailMessage'
 local emlFile=require"rwfile".file(ba.openio"home","data/BAS-Info.eml")
 local m,err = eml(emlFile) -- Parse
+assert(m, err)
 m.txtbody="The email can only be viewed by an HTML enabled client"
 m.from=smtpCfg.from
 m.to=smtpCfg.to
@@ -217,6 +220,10 @@ On success, the returned table may include:
   `source` (decoded bytes).
 - `m.charset`
   The string `UTF-8`, for use when sending the decoded text.
+
+Separate the headers from the body with a blank line, including in each MIME
+part. The parser accepts CRLF and LF line endings. It rejects malformed
+headers, missing separators and MIME nesting deeper than 32 levels.
 
 Use UTF-8 or US-ASCII for text bodies and encoded subjects. The parser returns
 `nil, error` (an error string) for unsupported charsets, invalid UTF-8, or invalid

@@ -1,3 +1,4 @@
+local decode = require 'eml/Decoder'
 
 local function textEncoding(txt, charset)
    charset=(charset or "utf-8"):lower()
@@ -10,25 +11,26 @@ local function textEncoding(txt, charset)
    return txt
 end
 
+local function noaction(txt) return txt end
+local function decodeQP(txt)
+   -- The parser canonicalizes message structure to LF, but quoted-printable
+   -- soft wraps are defined on CRLF. Rebuild canonical line endings only
+   -- for transfer decoding, then convert back to LF for the rest of the code.
+   local canonical = (txt or ""):gsub("\n", "\r\n")
+   local decoded = mime.unqp(canonical)
+   return decoded and decoded:gsub("\r\n", "\n")
+end
+local decoders={
+   ["7bit"]=noaction,
+   ["8bit"]=noaction,
+   binary=noaction,
+   ["utf-8"]=noaction,
+   ["quoted-printable"]=decodeQP,
+   base64=ba.b64decode
+}
+
 local function decodeText(txt, cte, charset)
-   local function noaction(txt) return txt end
-   local function decodeQP(txt)
-      -- The parser canonicalizes message structure to LF, but quoted-printable
-      -- soft wraps are defined on CRLF. Rebuild canonical line endings only
-      -- for transfer decoding, then convert back to LF for the rest of the code.
-      local canonical = (txt or ""):gsub("\n", "\r\n")
-      local decoded = mime.unqp(canonical)
-      return decoded and decoded:gsub("\r\n", "\n")
-   end
-   local t={
-      ["7bit"]=noaction,
-      ["8bit"]=noaction,
-      binary=noaction,
-      ["utf-8"]=noaction,
-      ["quoted-printable"]=decodeQP,
-      base64=ba.b64decode
-   }
-   local decoder=t[cte]
+   local decoder=decoders[cte]
    if decoder then
       return textEncoding(decoder(txt), charset)
    end
@@ -58,7 +60,7 @@ end
 
 local function emsg(data)
    -- Parse message structure using LF internally.
-   local ok,m=pcall(require'eml/Decoder', (data:gsub("\r\n","\n")))
+   local ok,m=pcall(decode, (data:gsub("\r\n","\n")))
    if not ok then return nil,"invalid MIME structure" end
    local htmlbody,txtbody
    local htmlimg={}
@@ -69,17 +71,14 @@ local function emsg(data)
       local disposition=m.header["content-disposition"]
       if disposition and disposition.value:lower()=="attachment" then return end
       if type(m.content) == 'string' then
-         local header={}
-         for _,h in ipairs(m.header) do
-            header[h.key]=h
-         end
+         local header=m.header
          local cte=header["content-transfer-encoding"]
          cte=(cte and cte.value or "7bit"):lower()
          local contentType=header["content-type"]
          local charset=contentType and contentType.parameter.charset
          local cid=header["content-id"]
          if cid and m.type~="text/html" and m.type~="text/plain" then
-            cid=cid.value:gsub('<?([^>]-)>?','%1')
+            cid=cid.value:match("^<([^>]+)>$") or cid.value
             if cte =="base64" then
                local content=ba.b64decode(m.content)
                if content then
